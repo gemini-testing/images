@@ -1,7 +1,6 @@
 FROM browsers/base:7.4.2
 
 ARG VERSION
-ARG CHROME_VERSION
 ARG PACKAGE=chrome-for-testing
 
 LABEL browser=$PACKAGE:$VERSION
@@ -57,9 +56,11 @@ RUN \
         rm -Rf /var/lib/apt/lists/*
 
 RUN \
-    CHROME_MAJOR_VERSION=$(echo $VERSION | sed -E "s/([0-9]+)\..*/\1/") \
-    && if [ -z "$CHROME_VERSION" ]; then CHROME_VERSION="$(wget -qO- https://googlechromelabs.github.io/chrome-for-testing/LATEST_RELEASE_${CHROME_MAJOR_VERSION} | sed 's/\r$//')"; fi \
-    && wget -qO chrome-linux64.zip "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chrome-linux64.zip" \
+    version="${VERSION%-1}" \
+    && if ! echo "$version" | grep -Eq '^[0-9]+(\.[0-9]+){3}$'; then \
+        version=$(wget -qO- "https://googlechromelabs.github.io/chrome-for-testing/LATEST_RELEASE_${VERSION%%.*}" | sed 's/\r$//'); \
+    fi \
+    && wget -qO chrome-linux64.zip "https://storage.googleapis.com/chrome-for-testing-public/${version}/linux64/chrome-linux64.zip" \
     && mkdir -p /opt/google/chrome \
     && unzip chrome-linux64.zip -d /tmp \
     && cp -a /tmp/chrome-linux64/. /opt/google/chrome/ \

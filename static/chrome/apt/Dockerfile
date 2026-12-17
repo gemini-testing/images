@@ -10,10 +10,12 @@ LABEL browser=$PACKAGE:$VERSION
 # Ref https://github.com/SeleniumHQ/docker-selenium/blob/trunk/NodeChrome/Dockerfile
 
 RUN \
-    CHROME_MAJOR_VERSION=$(echo $VERSION | sed -E "s/([0-9]+)\..*/\1/") \
-    && CHROME_VERSION="${PACKAGE}_$(wget -qO- https://googlechromelabs.github.io/chrome-for-testing/LATEST_RELEASE_${CHROME_MAJOR_VERSION} | sed 's/\r$//')-1" \
+    version="${VERSION%-1}" \
+    && if ! echo "$version" | grep -Eq '^[0-9]+(\.[0-9]+){3}$'; then \
+        version=$(wget -qO- "https://googlechromelabs.github.io/chrome-for-testing/LATEST_RELEASE_${VERSION%%.*}" | sed 's/\r$//'); \
+    fi \
     && apt-get update \
-    && wget -qO google-chrome.deb "https://dl.google.com/linux/chrome/deb/pool/main/g/${PACKAGE}/${CHROME_VERSION}_amd64.deb" \
+    && wget -qO google-chrome.deb "https://dl.google.com/linux/chrome/deb/pool/main/g/${PACKAGE}/${PACKAGE}_${version}-1_amd64.deb" \
     && apt-get -qqy --no-install-recommends install --allow-downgrades ./google-chrome.deb \
     && rm -rf google-chrome.deb \
     && chown root:root /opt/google/chrome/chrome-sandbox \

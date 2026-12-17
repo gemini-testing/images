@@ -90,9 +90,6 @@ func (c *Chrome) Build() error {
 		return fmt.Errorf("init dev image: %v", err)
 	}
 	devBuildArgs := []string{fmt.Sprintf("VERSION=%s", pkgVersion)}
-	if resolvedChromeForTesting {
-		devBuildArgs = append(devBuildArgs, fmt.Sprintf("CHROME_VERSION=%s", pkgVersion))
-	}
 	devBuildArgs = append(devBuildArgs, c.channelToBuildArgs()...)
 	devImage.BuildArgs = devBuildArgs
 	if pkgSrcPath != "" {

@@ -6,9 +6,9 @@ This repository contains [Docker](http://docker.com/) build files to be used for
 
 See also: http://aerokube.com/images/latest/#_building_images
 
-### How to build chrome for testing
+### How to build Chrome for Testing
 
-To build a chrome image for testing, you must specify `--source-dir` option. For example:
+Use `--source-dir chrome/for-testing` and pass a full version to `-b` to pin the browser release.
 
 ```bash
 ./images chrome -b 138.0.7204.183 -d 138.0.7204.183 -t selenoid/chrome-ft:138.0 --source-dir chrome/for-testing
@@ -23,6 +23,10 @@ To resolve the latest matching Chrome and ChromeDriver automatically, specify on
 ```
 
 This can also be built and pushed using the `Build Chrome for Testing image` GitHub Actions workflow.
+
+For direct Docker builds, use `VERSION` in place of `CHROME_VERSION`. For example, `--build-arg VERSION=138.0.7204.183` pins the Chrome for Testing release in `static/chrome/for-testing`.
+
+For `static/chrome/apt`, set `VERSION` to a Chrome version that Google still provides as a `.deb` package. If you have an older package, pass a copy to `./images chrome -b <path-to-deb> -t <image-tag>` because the CLI moves the file into the build directory.
 
 ### How to build cross-platform Chromium image
 
